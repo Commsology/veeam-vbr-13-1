@@ -1,0 +1,41 @@
+# Matrix VM: Fedora, EFI boot, one 200 GiB Block disk on the Ceph RBD class, running. ${SSH_PUBKEY} is replaced by envsubst.
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: mx-efi-big
+  namespace: vbr-matrix
+spec:
+  runStrategy: Always
+  instancetype: { name: u1.medium }
+  preference: { name: fedora }
+  dataVolumeTemplates:
+    - metadata: { name: mx-efi-big-root }
+      spec:
+        sourceRef: { kind: DataSource, name: fedora, namespace: openshift-virtualization-os-images }
+        storage:
+          storageClassName: ocs-storagecluster-ceph-rbd-virtualization
+          volumeMode: Block
+          accessModes: [ReadWriteMany]
+          resources: { requests: { storage: 200Gi } }
+  template:
+    spec:
+      domain:
+        firmware: { bootloader: { efi: { secureBoot: false } } }
+        devices:
+          disks:
+            - { name: root, disk: { bus: virtio } }
+            - { name: cloudinit, disk: { bus: virtio } }
+      volumes:
+        - { name: root, dataVolume: { name: mx-efi-big-root } }
+        - name: cloudinit
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              users:
+                - name: veeam
+                  sudo: ALL=(ALL) NOPASSWD:ALL
+                  shell: /bin/bash
+                  ssh_authorized_keys: ["${SSH_PUBKEY}"]
+              write_files:
+                - path: /var/lib/vbr-marker/root.txt
+                  content: "vbr-marker mx-efi-big root v1\n"

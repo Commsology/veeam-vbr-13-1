@@ -1,0 +1,63 @@
+# Multi-disk Linux test VM: a root disk and two data disks, each formatted and holding its own marker file.
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: vbr-multi01
+  namespace: vbr-eval
+spec:
+  runStrategy: Always
+  instancetype: { name: u1.medium }
+  preference: { name: fedora }
+  dataVolumeTemplates:
+    - metadata: { name: vbr-multi01-root }
+      spec:
+        sourceRef: { kind: DataSource, name: fedora, namespace: openshift-virtualization-os-images }
+        storage:
+          storageClassName: ocs-storagecluster-ceph-rbd-virtualization
+          volumeMode: Block
+          accessModes: [ReadWriteMany]
+          resources: { requests: { storage: 30Gi } }
+    - metadata: { name: vbr-multi01-data1 }
+      spec:
+        source: { blank: {} }
+        storage:
+          storageClassName: ocs-storagecluster-ceph-rbd-virtualization
+          volumeMode: Block
+          accessModes: [ReadWriteMany]
+          resources: { requests: { storage: 20Gi } }
+    - metadata: { name: vbr-multi01-data2 }
+      spec:
+        source: { blank: {} }
+        storage:
+          storageClassName: ocs-storagecluster-ceph-rbd-virtualization
+          volumeMode: Block
+          accessModes: [ReadWriteMany]
+          resources: { requests: { storage: 20Gi } }
+  template:
+    spec:
+      domain:
+        firmware: { bootloader: { efi: { secureBoot: false } } }
+        devices:
+          disks:
+            - { name: root, disk: { bus: virtio } }
+            - { name: data1, serial: data1, disk: { bus: virtio } }
+            - { name: data2, serial: data2, disk: { bus: virtio } }
+            - { name: cloudinit, disk: { bus: virtio } }
+      volumes:
+        - { name: root, dataVolume: { name: vbr-multi01-root } }
+        - { name: data1, dataVolume: { name: vbr-multi01-data1 } }
+        - { name: data2, dataVolume: { name: vbr-multi01-data2 } }
+        - name: cloudinit
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              users:
+                - name: veeam
+                  sudo: ALL=(ALL) NOPASSWD:ALL
+                  shell: /bin/bash
+                  ssh_authorized_keys: ["${SSH_PUBKEY}"]
+              write_files:
+                - path: /var/lib/vbr-marker/root.txt
+                  content: "vbr-marker vbr-multi01 root v1\n"
+              runcmd:
+                - [ sh, -c, "for d in data1 data2; do [ -e /dev/disk/by-id/virtio-$d ] || continue; blkid /dev/disk/by-id/virtio-$d >/dev/null 2>&1 || mkfs.xfs -L $d /dev/disk/by-id/virtio-$d; mkdir -p /$d; mount /dev/disk/by-id/virtio-$d /$d; echo \"vbr-marker vbr-multi01 $d v1\" > /$d/marker.txt; echo \"/dev/disk/by-id/virtio-$d /$d xfs defaults,nofail 0 2\" >> /etc/fstab; done" ]

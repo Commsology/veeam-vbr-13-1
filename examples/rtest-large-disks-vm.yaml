@@ -1,0 +1,74 @@
+# Linux test VM with a root disk and three 100 GiB data disks, used by the ROVS-side tests (page 24). ${SSH_PUBKEY} is replaced by envsubst.
+# Multi-disk Linux test VM: a root disk and two data disks, each formatted and holding its own marker file.
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: vbr-rbig01
+  namespace: vbr-rtest
+spec:
+  runStrategy: Always
+  instancetype: { name: u1.medium }
+  preference: { name: fedora }
+  dataVolumeTemplates:
+    - metadata: { name: vbr-rbig01-root }
+      spec:
+        sourceRef: { kind: DataSource, name: fedora, namespace: openshift-virtualization-os-images }
+        storage:
+          storageClassName: ocs-storagecluster-ceph-rbd-virtualization
+          volumeMode: Block
+          accessModes: [ReadWriteMany]
+          resources: { requests: { storage: 30Gi } }
+    - metadata: { name: vbr-rbig01-data1 }
+      spec:
+        source: { blank: {} }
+        storage:
+          storageClassName: ocs-storagecluster-ceph-rbd-virtualization
+          volumeMode: Block
+          accessModes: [ReadWriteMany]
+          resources: { requests: { storage: 100Gi } }
+    - metadata: { name: vbr-rbig01-data2 }
+      spec:
+        source: { blank: {} }
+        storage:
+          storageClassName: ocs-storagecluster-ceph-rbd-virtualization
+          volumeMode: Block
+          accessModes: [ReadWriteMany]
+          resources: { requests: { storage: 100Gi } }
+    - metadata: { name: vbr-rbig01-data3 }
+      spec:
+        source: { blank: {} }
+        storage:
+          storageClassName: ocs-storagecluster-ceph-rbd-virtualization
+          volumeMode: Block
+          accessModes: [ReadWriteMany]
+          resources: { requests: { storage: 100Gi } }
+  template:
+    spec:
+      domain:
+        firmware: { bootloader: { efi: { secureBoot: false } } }
+        devices:
+          disks:
+            - { name: root, disk: { bus: virtio } }
+            - { name: data1, serial: data1, disk: { bus: virtio } }
+            - { name: data2, serial: data2, disk: { bus: virtio } }
+            - { name: data3, serial: data3, disk: { bus: virtio } }
+            - { name: cloudinit, disk: { bus: virtio } }
+      volumes:
+        - { name: root, dataVolume: { name: vbr-rbig01-root } }
+        - { name: data1, dataVolume: { name: vbr-rbig01-data1 } }
+        - { name: data2, dataVolume: { name: vbr-rbig01-data2 } }
+        - { name: data3, dataVolume: { name: vbr-rbig01-data3 } }
+        - name: cloudinit
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              users:
+                - name: veeam
+                  sudo: ALL=(ALL) NOPASSWD:ALL
+                  shell: /bin/bash
+                  ssh_authorized_keys: ["${SSH_PUBKEY}"]
+              write_files:
+                - path: /var/lib/vbr-marker/root.txt
+                  content: "vbr-marker vbr-rbig01 root v1\n"
+              runcmd:
+                - [ sh, -c, "for d in data1 data2 data3; do [ -e /dev/disk/by-id/virtio-$d ] || continue; blkid /dev/disk/by-id/virtio-$d >/dev/null 2>&1 || mkfs.xfs -L $d /dev/disk/by-id/virtio-$d; mkdir -p /$d; mount /dev/disk/by-id/virtio-$d /$d; echo \"vbr-marker vbr-rbig01 $d v1\" > /$d/marker.txt; echo \"/dev/disk/by-id/virtio-$d /$d xfs defaults,nofail 0 2\" >> /etc/fstab; done" ]

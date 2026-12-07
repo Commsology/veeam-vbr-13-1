@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VBR 13.1 unattended install answer file. Generated/consumed by 04c.
+     __LICENSE_PATH__ is substituted with the staged .lic path at run time.
+     Only populated properties are included — empty optional properties make
+     the silent installer fail. -->
+<unattendedInstallationConfiguration bundle="Vbr" mode="install" version="1.1">
+	<properties>
+		<!-- Accept all licence agreements (all four required) -->
+		<property name="ACCEPT_EULA" value="1" />
+		<property name="ACCEPT_LICENSING_POLICY" value="1" />
+		<property name="ACCEPT_THIRDPARTY_LICENSES" value="1" />
+		<property name="ACCEPT_REQUIRED_SOFTWARE" value="1" />
+
+		<!-- Licence file (staged on the VSI) -->
+		<property name="VBR_LICENSE_FILE" value="__LICENSE_PATH__" />
+		<property name="VBR_LICENSE_AUTOUPDATE" value="1" />
+		<property name="VBR_PROACTIVE_SUPPORT" value="1" />
+
+		<!-- Service account: omitted -> LocalSystem -->
+
+		<!-- Database: install the bundled PostgreSQL -->
+		<property name="VBR_SQLSERVER_INSTALL" value="1" />
+		<property name="VBR_SQLSERVER_ENGINE" value="1" />
+		<property name="VBR_SQLSERVER_SERVER" value="localhost:5432" />
+		<property name="VBR_SQLSERVER_DATABASE" value="VeeamBackup" />
+		<property name="VBR_SQLSERVER_AUTHENTICATION" value="0" />
+
+		<!-- Skip the extra Entra ID PostgreSQL DB (not needed for this eval, saves disk) -->
+		<property name="VBR_ENTRAID_DATABASE_INSTALL" value="0" />
+
+		<!-- Ports: defaults -->
+		<property name="VBRC_SERVICE_PORT" value="9393" />
+		<property name="VBR_SERVICE_PORT" value="9392" />
+		<property name="VBR_RESTSERVICE_PORT" value="9419" />
+		<property name="VBR_REVERSE_PROXY_PORT" value="443" />
+
+		<!-- Data locations -->
+		<property name="INSTALLDIR" value="C:\Program Files\Veeam" />
+		<property name="VM_CATALOGPATH" value="E:\VBRCatalog" />
+		<property name="VBR_IRCACHE" value="E:\IRCache" />
+
+		<property name="VBR_CHECK_UPDATES" value="1" />
+
+		<!-- Skip cloud plug-ins that install by default (lean eval) -->
+		<property name="AWS_INSTALL" value="0" />
+		<property name="AZURE_INSTALL" value="0" />
+		<property name="GCP_INSTALL" value="0" />
+		<property name="KASTEN_INSTALL" value="0" />
+
+		<!-- Do not auto-reboot mid-install (setup does not resume after reboot) -->
+		<property name="REBOOT_IF_REQUIRED" value="0" />
+	</properties>
+</unattendedInstallationConfiguration>

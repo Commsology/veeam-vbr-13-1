@@ -1,0 +1,245 @@
+# ODF fill test: twelve thin 5 Ti Block PVCs on the plain Ceph RBD class and twelve pods that write zeros to them.
+# The pods run until stopped. Delete them when `ceph health` shows nearfull.
+apiVersion: v1
+kind: List
+items:
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata: { name: fill1, namespace: vbr-r21 }
+    spec:
+      accessModes: [ReadWriteOnce]
+      volumeMode: Block
+      storageClassName: ocs-storagecluster-ceph-rbd
+      resources: { requests: { storage: 5Ti } }
+  - apiVersion: v1
+    kind: Pod
+    metadata: { name: fill1, namespace: vbr-r21, labels: { app: r21-fill } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dd
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "dd if=/dev/zero of=/dev/fill bs=8M oflag=direct 2>&1; sleep 3600"]
+          securityContext: { runAsUser: 0 }
+          volumeDevices: [{ name: d, devicePath: /dev/fill }]
+      volumes: [{ name: d, persistentVolumeClaim: { claimName: fill1 } }]
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata: { name: fill2, namespace: vbr-r21 }
+    spec:
+      accessModes: [ReadWriteOnce]
+      volumeMode: Block
+      storageClassName: ocs-storagecluster-ceph-rbd
+      resources: { requests: { storage: 5Ti } }
+  - apiVersion: v1
+    kind: Pod
+    metadata: { name: fill2, namespace: vbr-r21, labels: { app: r21-fill } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dd
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "dd if=/dev/zero of=/dev/fill bs=8M oflag=direct 2>&1; sleep 3600"]
+          securityContext: { runAsUser: 0 }
+          volumeDevices: [{ name: d, devicePath: /dev/fill }]
+      volumes: [{ name: d, persistentVolumeClaim: { claimName: fill2 } }]
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata: { name: fill3, namespace: vbr-r21 }
+    spec:
+      accessModes: [ReadWriteOnce]
+      volumeMode: Block
+      storageClassName: ocs-storagecluster-ceph-rbd
+      resources: { requests: { storage: 5Ti } }
+  - apiVersion: v1
+    kind: Pod
+    metadata: { name: fill3, namespace: vbr-r21, labels: { app: r21-fill } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dd
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "dd if=/dev/zero of=/dev/fill bs=8M oflag=direct 2>&1; sleep 3600"]
+          securityContext: { runAsUser: 0 }
+          volumeDevices: [{ name: d, devicePath: /dev/fill }]
+      volumes: [{ name: d, persistentVolumeClaim: { claimName: fill3 } }]
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata: { name: fill4, namespace: vbr-r21 }
+    spec:
+      accessModes: [ReadWriteOnce]
+      volumeMode: Block
+      storageClassName: ocs-storagecluster-ceph-rbd
+      resources: { requests: { storage: 5Ti } }
+  - apiVersion: v1
+    kind: Pod
+    metadata: { name: fill4, namespace: vbr-r21, labels: { app: r21-fill } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dd
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "dd if=/dev/zero of=/dev/fill bs=8M oflag=direct 2>&1; sleep 3600"]
+          securityContext: { runAsUser: 0 }
+          volumeDevices: [{ name: d, devicePath: /dev/fill }]
+      volumes: [{ name: d, persistentVolumeClaim: { claimName: fill4 } }]
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata: { name: fill5, namespace: vbr-r21 }
+    spec:
+      accessModes: [ReadWriteOnce]
+      volumeMode: Block
+      storageClassName: ocs-storagecluster-ceph-rbd
+      resources: { requests: { storage: 5Ti } }
+  - apiVersion: v1
+    kind: Pod
+    metadata: { name: fill5, namespace: vbr-r21, labels: { app: r21-fill } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dd
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "dd if=/dev/zero of=/dev/fill bs=8M oflag=direct 2>&1; sleep 3600"]
+          securityContext: { runAsUser: 0 }
+          volumeDevices: [{ name: d, devicePath: /dev/fill }]
+      volumes: [{ name: d, persistentVolumeClaim: { claimName: fill5 } }]
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata: { name: fill6, namespace: vbr-r21 }
+    spec:
+      accessModes: [ReadWriteOnce]
+      volumeMode: Block
+      storageClassName: ocs-storagecluster-ceph-rbd
+      resources: { requests: { storage: 5Ti } }
+  - apiVersion: v1
+    kind: Pod
+    metadata: { name: fill6, namespace: vbr-r21, labels: { app: r21-fill } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dd
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "dd if=/dev/zero of=/dev/fill bs=8M oflag=direct 2>&1; sleep 3600"]
+          securityContext: { runAsUser: 0 }
+          volumeDevices: [{ name: d, devicePath: /dev/fill }]
+      volumes: [{ name: d, persistentVolumeClaim: { claimName: fill6 } }]
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata: { name: fill7, namespace: vbr-r21 }
+    spec:
+      accessModes: [ReadWriteOnce]
+      volumeMode: Block
+      storageClassName: ocs-storagecluster-ceph-rbd
+      resources: { requests: { storage: 5Ti } }
+  - apiVersion: v1
+    kind: Pod
+    metadata: { name: fill7, namespace: vbr-r21, labels: { app: r21-fill } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dd
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "dd if=/dev/zero of=/dev/fill bs=8M oflag=direct 2>&1; sleep 3600"]
+          securityContext: { runAsUser: 0 }
+          volumeDevices: [{ name: d, devicePath: /dev/fill }]
+      volumes: [{ name: d, persistentVolumeClaim: { claimName: fill7 } }]
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata: { name: fill8, namespace: vbr-r21 }
+    spec:
+      accessModes: [ReadWriteOnce]
+      volumeMode: Block
+      storageClassName: ocs-storagecluster-ceph-rbd
+      resources: { requests: { storage: 5Ti } }
+  - apiVersion: v1
+    kind: Pod
+    metadata: { name: fill8, namespace: vbr-r21, labels: { app: r21-fill } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dd
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "dd if=/dev/zero of=/dev/fill bs=8M oflag=direct 2>&1; sleep 3600"]
+          securityContext: { runAsUser: 0 }
+          volumeDevices: [{ name: d, devicePath: /dev/fill }]
+      volumes: [{ name: d, persistentVolumeClaim: { claimName: fill8 } }]
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata: { name: fill9, namespace: vbr-r21 }
+    spec:
+      accessModes: [ReadWriteOnce]
+      volumeMode: Block
+      storageClassName: ocs-storagecluster-ceph-rbd
+      resources: { requests: { storage: 5Ti } }
+  - apiVersion: v1
+    kind: Pod
+    metadata: { name: fill9, namespace: vbr-r21, labels: { app: r21-fill } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dd
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "dd if=/dev/zero of=/dev/fill bs=8M oflag=direct 2>&1; sleep 3600"]
+          securityContext: { runAsUser: 0 }
+          volumeDevices: [{ name: d, devicePath: /dev/fill }]
+      volumes: [{ name: d, persistentVolumeClaim: { claimName: fill9 } }]
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata: { name: fill10, namespace: vbr-r21 }
+    spec:
+      accessModes: [ReadWriteOnce]
+      volumeMode: Block
+      storageClassName: ocs-storagecluster-ceph-rbd
+      resources: { requests: { storage: 5Ti } }
+  - apiVersion: v1
+    kind: Pod
+    metadata: { name: fill10, namespace: vbr-r21, labels: { app: r21-fill } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dd
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "dd if=/dev/zero of=/dev/fill bs=8M oflag=direct 2>&1; sleep 3600"]
+          securityContext: { runAsUser: 0 }
+          volumeDevices: [{ name: d, devicePath: /dev/fill }]
+      volumes: [{ name: d, persistentVolumeClaim: { claimName: fill10 } }]
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata: { name: fill11, namespace: vbr-r21 }
+    spec:
+      accessModes: [ReadWriteOnce]
+      volumeMode: Block
+      storageClassName: ocs-storagecluster-ceph-rbd
+      resources: { requests: { storage: 5Ti } }
+  - apiVersion: v1
+    kind: Pod
+    metadata: { name: fill11, namespace: vbr-r21, labels: { app: r21-fill } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dd
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "dd if=/dev/zero of=/dev/fill bs=8M oflag=direct 2>&1; sleep 3600"]
+          securityContext: { runAsUser: 0 }
+          volumeDevices: [{ name: d, devicePath: /dev/fill }]
+      volumes: [{ name: d, persistentVolumeClaim: { claimName: fill11 } }]
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata: { name: fill12, namespace: vbr-r21 }
+    spec:
+      accessModes: [ReadWriteOnce]
+      volumeMode: Block
+      storageClassName: ocs-storagecluster-ceph-rbd
+      resources: { requests: { storage: 5Ti } }
+  - apiVersion: v1
+    kind: Pod
+    metadata: { name: fill12, namespace: vbr-r21, labels: { app: r21-fill } }
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: dd
+          image: registry.access.redhat.com/ubi9/ubi-minimal:latest
+          command: ["/bin/sh", "-c", "dd if=/dev/zero of=/dev/fill bs=8M oflag=direct 2>&1; sleep 3600"]
+          securityContext: { runAsUser: 0 }
+          volumeDevices: [{ name: d, devicePath: /dev/fill }]
+      volumes: [{ name: d, persistentVolumeClaim: { claimName: fill12 } }]

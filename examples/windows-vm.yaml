@@ -1,0 +1,33 @@
+# Windows test VM (DataVolume and VM; the disk has no owner link to the VM, which the limits tests use): Windows Server 2022 cloned from an existing Windows image volume. Change the source namespace and PVC below to your own image.
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: vbr-win01-root
+  namespace: vbr-eval
+spec:
+  source: { pvc: { namespace: my-windows-images, name: windows-server-2022 } }
+  storage:
+    storageClassName: ocs-storagecluster-ceph-rbd-virtualization
+    volumeMode: Block
+    accessModes: [ReadWriteMany]
+    resources: { requests: { storage: 20Gi } }
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: vbr-win01
+  namespace: vbr-eval
+spec:
+  runStrategy: Always
+  instancetype: { name: u1.xlarge }
+  preference: { name: windows.2k22.virtio }
+  template:
+    spec:
+      domain:
+        firmware: { bootloader: { efi: { persistent: false, secureBoot: false } } }
+        devices:
+          tpm: { enabled: false }
+          disks:
+            - { name: root, disk: { bus: virtio } }
+      volumes:
+        - { name: root, dataVolume: { name: vbr-win01-root } }

@@ -1,0 +1,63 @@
+# Matrix VM: Fedora, BIOS boot, a 30 GiB root disk and two 5 GiB data disks, all Block, on the Ceph RBD class. Stopped after the markers are written. ${SSH_PUBKEY} is replaced by envsubst.
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: mx-bios-3d
+  namespace: vbr-matrix
+spec:
+  runStrategy: Always
+  instancetype: { name: u1.medium }
+  preference: { name: fedora }
+  dataVolumeTemplates:
+    - metadata: { name: mx-bios-3d-root }
+      spec:
+        sourceRef: { kind: DataSource, name: fedora, namespace: openshift-virtualization-os-images }
+        storage:
+          storageClassName: ocs-storagecluster-ceph-rbd-virtualization
+          volumeMode: Block
+          accessModes: [ReadWriteMany]
+          resources: { requests: { storage: 30Gi } }
+    - metadata: { name: mx-bios-3d-data1 }
+      spec:
+        source: { blank: {} }
+        storage:
+          storageClassName: ocs-storagecluster-ceph-rbd-virtualization
+          volumeMode: Block
+          accessModes: [ReadWriteMany]
+          resources: { requests: { storage: 5Gi } }
+    - metadata: { name: mx-bios-3d-data2 }
+      spec:
+        source: { blank: {} }
+        storage:
+          storageClassName: ocs-storagecluster-ceph-rbd-virtualization
+          volumeMode: Block
+          accessModes: [ReadWriteMany]
+          resources: { requests: { storage: 5Gi } }
+  template:
+    spec:
+      domain:
+        firmware: { bootloader: { bios: {} } }
+        devices:
+          disks:
+            - { name: root, disk: { bus: virtio } }
+            - { name: data1, serial: data1, disk: { bus: virtio } }
+            - { name: data2, serial: data2, disk: { bus: virtio } }
+            - { name: cloudinit, disk: { bus: virtio } }
+      volumes:
+        - { name: root, dataVolume: { name: mx-bios-3d-root } }
+        - { name: data1, dataVolume: { name: mx-bios-3d-data1 } }
+        - { name: data2, dataVolume: { name: mx-bios-3d-data2 } }
+        - name: cloudinit
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              users:
+                - name: veeam
+                  sudo: ALL=(ALL) NOPASSWD:ALL
+                  shell: /bin/bash
+                  ssh_authorized_keys: ["${SSH_PUBKEY}"]
+              write_files:
+                - path: /var/lib/vbr-marker/root.txt
+                  content: "vbr-marker mx-bios-3d root v1\n"
+              runcmd:
+                - [ sh, -c, "for d in data1 data2; do [ -e /dev/disk/by-id/virtio-$d ] || continue; blkid /dev/disk/by-id/virtio-$d >/dev/null 2>&1 || mkfs.xfs -L $d /dev/disk/by-id/virtio-$d; mkdir -p /$d; mount /dev/disk/by-id/virtio-$d /$d; echo \"vbr-marker mx-bios-3d $d v1\" > /$d/marker.txt; echo \"/dev/disk/by-id/virtio-$d /$d xfs defaults,nofail 0 2\" >> /etc/fstab; done" ]
